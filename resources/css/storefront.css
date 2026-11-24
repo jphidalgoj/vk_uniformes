@@ -323,7 +323,7 @@ html { scroll-behavior: smooth; }
     box-shadow: 0 2px 8px rgba(11, 22, 56, 0.2);
 }
 
-/* Floating WhatsApp button */
+/* Floating WhatsApp button (circular FAB) */
 .vk-whatsapp-float {
     position: fixed;
     bottom: 24px;
@@ -331,33 +331,43 @@ html { scroll-behavior: smooth; }
     z-index: 50;
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
     background: #25D366;
     color: #ffffff;
-    padding: 12px 20px;
-    border-radius: 9999px;
-    font-size: 14px;
-    font-weight: 700;
-    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.4);
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
     text-decoration: none;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.2s ease;
     animation: vk-whatsapp-pulse 2.5s infinite;
 }
 .vk-whatsapp-float:hover {
-    transform: scale(1.05) translateY(-2px);
-    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.5);
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 12px 30px rgba(37, 211, 102, 0.6);
+    background: #20ba59;
     color: white;
 }
+.vk-whatsapp-float .vk-whatsapp-svg {
+    width: 32px;
+    height: 32px;
+    fill: currentColor;
+    flex-shrink: 0;
+}
 @keyframes vk-whatsapp-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
-    70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.65); }
+    70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
     100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
 }
 @media (max-width: 639px) {
     .vk-whatsapp-float {
-        bottom: 16px;
-        right: 16px;
-        padding: 10px 16px;
-        font-size: 13px;
+        bottom: 18px;
+        right: 18px;
+        width: 52px;
+        height: 52px;
+    }
+    .vk-whatsapp-float .vk-whatsapp-svg {
+        width: 28px;
+        height: 28px;
     }
 }
