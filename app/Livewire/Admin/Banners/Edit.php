@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Banners;
 
 use App\Models\Banner;
 use App\Models\Category;
+use App\Services\ImageOptimizer;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -122,7 +123,7 @@ class Edit extends Component
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:3072',
+                'max:2048',
             ],
             'removeImage' => [
                 'boolean',
@@ -149,7 +150,7 @@ class Edit extends Component
 
             'image.mimes' => 'Utiliza JPG, PNG o WebP.',
 
-            'image.max' => 'La fotografía no puede superar 3 MB.',
+            'image.max' => 'La fotografía no puede superar 2 MB.',
 
             'buttonUrl.in' => 'Selecciona un destino válido.',
         ]);
@@ -173,6 +174,8 @@ class Edit extends Component
                     'No se pudo guardar la fotografía.'
                 );
             }
+
+            ImageOptimizer::optimize(Storage::disk('public')->path($newImage), maxWidth: 1920);
         } elseif ($this->removeImage) {
             $newImage = null;
         }

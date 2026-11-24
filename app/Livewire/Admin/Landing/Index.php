@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Landing;
 use App\Models\Banner;
 use App\Models\Product;
 use App\Models\StoreSetting;
+use App\Services\ImageOptimizer;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -198,7 +199,7 @@ class Index extends Component
             'buttonUrl' => ['required', 'string', 'max:500', 'regex:#^/(?!/)[a-zA-Z0-9/_?=&%+,.~\-]*$#'],
             'imageAlt' => 'nullable|string|max:255',
             'asset' => ['nullable', Rule::in(array_keys($this->assets()))],
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:6144',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'videoUrl' => ['nullable', 'url:https', 'max:1000', 'regex:/\.mp4(?:\?[^\s]*)?$/i'],
             'type' => ['required', Rule::in(['hero', 'banner', 'products', 'categories', 'lines', 'video', 'split', 'showcase'])],
             'highlightText' => 'nullable|string|max:500',
@@ -212,7 +213,7 @@ class Index extends Component
             'slideUrls' => 'array|max:4',
             'slideUrls.*' => ['nullable', 'string', 'max:500', 'regex:#^/(?!/)[a-zA-Z0-9/_?=&%+,.~\-]*$#'],
             'slideUploads' => 'array|max:4',
-            'slideUploads.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:6144',
+            'slideUploads.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'removeSlides' => 'array|max:4', 'removeSlides.*' => 'boolean',
             'videoUploads' => 'array|max:3',
             'videoUploads.*' => 'nullable|file|mimes:mp4,webm|max:40960',
@@ -242,6 +243,9 @@ class Index extends Component
         if ($newImage === false) {
             throw new \RuntimeException('No se pudo guardar la imagen.');
         }
+        if ($this->image && $newImage) {
+            ImageOptimizer::optimize(Storage::disk('public')->path($newImage), maxWidth: 1920);
+        }
         $uploadedPaths = [];
         try {
             $slides = [];
@@ -256,6 +260,7 @@ class Index extends Component
                         if ($path === false) {
                             throw new \RuntimeException('No se pudo guardar la diapositiva.');
                         }
+                        ImageOptimizer::optimize(Storage::disk('public')->path($path), maxWidth: 1920);
                         $uploadedPaths[] = $path;
                     } elseif (($this->slideAssets[$index] ?? '') !== ($section->slides()[$index]['asset'] ?? '')) {
                         $path = '';

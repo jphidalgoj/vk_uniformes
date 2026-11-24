@@ -49,24 +49,40 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 // Servir archivos multimedia de storage con soporte de streaming (video/mp4 y byte-ranges)
 Route::get('/storage/{path}', function (string $path) {
     $decodedPath = ltrim(urldecode($path), '/');
-    $disk = Storage::disk('public');
 
+    // Prevenir Directory Traversal y caracteres peligrosos
+    if (str_contains($decodedPath, '..') || str_contains($decodedPath, "\0") || str_contains($decodedPath, '\\')) {
+        abort(404);
+    }
+
+    $basePath = realpath(storage_path('app/public'));
+    if (! $basePath) {
+        abort(404);
+    }
+
+    $disk = Storage::disk('public');
     if ($disk->exists($decodedPath)) {
         $fullPath = $disk->path($decodedPath);
-        $mimeType = $disk->mimeType($decodedPath) ?: 'application/octet-stream';
+        $realFullPath = realpath($fullPath);
 
-        return response()->file($fullPath, [
-            'Content-Type' => $mimeType,
-            'Accept-Ranges' => 'bytes',
-            'Cache-Control' => 'public, max-age=604800',
-        ]);
+        if ($realFullPath && str_starts_with($realFullPath, $basePath)) {
+            $mimeType = $disk->mimeType($decodedPath) ?: 'application/octet-stream';
+
+            return response()->file($realFullPath, [
+                'Content-Type' => $mimeType,
+                'Accept-Ranges' => 'bytes',
+                'Cache-Control' => 'public, max-age=604800',
+            ]);
+        }
     }
 
     $directPath = storage_path('app/public/'.$decodedPath);
-    if (file_exists($directPath)) {
-        $mimeType = mime_content_type($directPath) ?: 'application/octet-stream';
+    $realDirectPath = realpath($directPath);
 
-        return response()->file($directPath, [
+    if ($realDirectPath && str_starts_with($realDirectPath, $basePath) && file_exists($realDirectPath)) {
+        $mimeType = mime_content_type($realDirectPath) ?: 'application/octet-stream';
+
+        return response()->file($realDirectPath, [
             'Content-Type' => $mimeType,
             'Accept-Ranges' => 'bytes',
             'Cache-Control' => 'public, max-age=604800',

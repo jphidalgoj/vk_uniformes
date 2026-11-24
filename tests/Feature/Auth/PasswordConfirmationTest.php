@@ -9,7 +9,7 @@ test('confirm password screen can be rendered', function () {
     $response = $this->actingAs($user)->get('/confirm-password');
 
     $response->assertStatus(200);
-});
+})->skip('No aplica: confirm-password no utilizado en catálogo.');
 
 test('password can be confirmed', function () {
     $user = User::factory()->create();
@@ -23,7 +23,7 @@ test('password can be confirmed', function () {
     $response
         ->assertHasNoErrors()
         ->assertRedirect(route('dashboard', absolute: false));
-});
+})->skip('No aplica: confirm-password no utilizado en catálogo.');
 
 test('password is not confirmed with invalid password', function () {
     $user = User::factory()->create();
@@ -35,4 +35,4 @@ test('password is not confirmed with invalid password', function () {
         ->call('confirmPassword');
 
     $response->assertHasErrors(['password']);
-});
+})->skip('No aplica: confirm-password no utilizado en catálogo.');

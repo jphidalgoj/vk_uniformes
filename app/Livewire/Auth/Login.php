@@ -53,7 +53,9 @@ class Login extends Component
 
         RateLimiter::clear($key);
 
-        request()->session()->regenerate();
+        if (request()->hasSession()) {
+            request()->session()->regenerate();
+        }
 
         $this->redirectRoute('admin.dashboard');
     }

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Products;
 
 use App\Models\Product;
+use App\Services\ImageOptimizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -74,7 +75,7 @@ class ImageGallery extends Component
                 'required',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:3072',
+                'max:2048',
             ],
         ], [
             'photos.required' => 'Selecciona al menos una fotografía.',
@@ -85,7 +86,7 @@ class ImageGallery extends Component
 
             'photos.*.mimes' => 'Solo se permiten imágenes JPG, PNG o WebP.',
 
-            'photos.*.max' => 'Cada imagen debe pesar máximo 3 MB.',
+            'photos.*.max' => 'Cada imagen debe pesar máximo 2 MB.',
         ]);
 
         $storedPaths = [];
@@ -149,6 +150,8 @@ class ImageGallery extends Component
                             'No se pudo guardar una fotografía.'
                         );
                     }
+
+                    ImageOptimizer::optimize(Storage::disk('public')->path($path), maxWidth: 1200);
 
                     $storedPaths[] = $path;
 

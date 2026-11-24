@@ -3,14 +3,14 @@
 use App\Models\User;
 
 test('guests are redirected to the login page', function () {
-    $response = $this->get('/dashboard');
-    $response->assertRedirect('/login');
+    $response = $this->get(route('admin.dashboard'));
+    $response->assertRedirect(route('login'));
 });
 
 test('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['is_admin' => true]);
     $this->actingAs($user);
 
-    $response = $this->get('/dashboard');
+    $response = $this->get(route('admin.dashboard'));
     $response->assertStatus(200);
 });

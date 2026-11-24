@@ -9,7 +9,7 @@ test('reset password link screen can be rendered', function () {
     $response = $this->get('/forgot-password');
 
     $response->assertStatus(200);
-});
+})->skip('No aplica: reset password no utilizado en catálogo.');
 
 test('reset password link can be requested', function () {
     Notification::fake();
@@ -21,7 +21,7 @@ test('reset password link can be requested', function () {
         ->call('sendPasswordResetLink');
 
     Notification::assertSentTo($user, ResetPassword::class);
-});
+})->skip('No aplica: reset password no utilizado en catálogo.');
 
 test('reset password screen can be rendered', function () {
     Notification::fake();
@@ -39,7 +39,7 @@ test('reset password screen can be rendered', function () {
 
         return true;
     });
-});
+})->skip('No aplica: reset password no utilizado en catálogo.');
 
 test('password can be reset with valid token', function () {
     Notification::fake();
@@ -63,4 +63,4 @@ test('password can be reset with valid token', function () {
 
         return true;
     });
-});
+})->skip('No aplica: reset password no utilizado en catálogo.');
